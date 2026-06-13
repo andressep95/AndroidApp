@@ -33,6 +33,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.androidapp.data.printer.PrinterService
 import com.example.androidapp.domain.repository.AuthRepository
+import com.example.androidapp.domain.repository.OrganizationRepository
 import com.example.androidapp.domain.repository.ParkingRepository
 import com.example.androidapp.domain.repository.ShiftRepository
 import com.example.androidapp.presentation.history.HistoryScreen
@@ -64,6 +65,7 @@ fun AppNavigation(
     authRepository: AuthRepository,
     shiftRepository: ShiftRepository,
     printerService: PrinterService,
+    organizationRepository: OrganizationRepository,
 ) {
     val loginViewModel: LoginViewModel = viewModel(
         factory = LoginViewModel.provideFactory(authRepository)
@@ -179,7 +181,16 @@ fun AppNavigation(
                     modifier         = Modifier.padding(innerPadding),
                 ) {
                     composable(Destination.Operations.route) {
-                        OperationScreen(viewModel = viewModel(factory = OperationViewModel.provideFactory(repository)))
+                        OperationScreen(
+                            viewModel = viewModel(
+                                factory = OperationViewModel.provideFactory(
+                                    repository           = repository,
+                                    printer              = printerService,
+                                    orgRepository        = organizationRepository,
+                                    authRepository       = authRepository,
+                                )
+                            )
+                        )
                     }
                     composable(Destination.History.route) {
                         HistoryScreen(viewModel = viewModel(factory = HistoryViewModel.provideFactory(repository)))

@@ -9,6 +9,7 @@ private const val KEY_USER_ID = "user_id"
 private const val KEY_USERNAME = "username"
 private const val KEY_ROLE = "role"
 private const val KEY_TOKEN = "token"
+private const val KEY_BRANCH_ID = "branch_id"
 
 class SessionStore(context: Context) {
 
@@ -20,6 +21,7 @@ class SessionStore(context: Context) {
             .putString(KEY_USERNAME, session.username)
             .putString(KEY_ROLE, session.role.name)
             .putString(KEY_TOKEN, session.token)
+            .putLong(KEY_BRANCH_ID, session.branchId)
             .apply()
     }
 
@@ -32,8 +34,9 @@ class SessionStore(context: Context) {
         val username = prefs.getString(KEY_USERNAME, null) ?: return null
         val roleStr = prefs.getString(KEY_ROLE, null) ?: return null
         val userId = prefs.getLong(KEY_USER_ID, -1L)
+        val branchId = prefs.getLong(KEY_BRANCH_ID, 1L)
         if (userId == -1L) return null
         val role = runCatching { UserRole.valueOf(roleStr) }.getOrNull() ?: return null
-        return Session(userId = userId, username = username, role = role, token = token)
+        return Session(userId = userId, username = username, role = role, token = token, branchId = branchId)
     }
 }

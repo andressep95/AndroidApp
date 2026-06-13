@@ -28,6 +28,7 @@ class LocalAuthRepositoryImpl(
             username = user.username,
             role = role,
             token = UUID.randomUUID().toString(),
+            branchId = user.branchId,
         )
         sessionStore.save(session)
         return Result.success(session)

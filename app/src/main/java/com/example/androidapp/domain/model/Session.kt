@@ -5,4 +5,5 @@ data class Session(
     val username: String,
     val role: UserRole,
     val token: String,
+    val branchId: Long,
 )

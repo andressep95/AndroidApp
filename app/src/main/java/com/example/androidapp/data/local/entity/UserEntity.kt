@@ -15,4 +15,5 @@ data class UserEntity(
     val role: String,
     val createdAt: Long = System.currentTimeMillis(),
     val isActive: Boolean = true,
+    val branchId: Long = 1,
 )
