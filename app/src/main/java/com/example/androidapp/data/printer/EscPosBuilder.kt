@@ -33,14 +33,14 @@ object EscPosBuilder {
                     }
                     buffer += if (line.size == TextSize.LARGE) SIZE_LARGE else SIZE_NORMAL
                     if (line.bold) buffer += BOLD_ON
-                    buffer += (line.content + "\n").toByteArray(Charsets.UTF_8)
+                    buffer += (line.content + "\n").toByteArray(Charsets.ISO_8859_1)
                     if (line.bold) buffer += BOLD_OFF
                     buffer += SIZE_NORMAL
                 }
                 is PrintLine.Divider -> {
                     buffer += ALIGN_LEFT
                     buffer += SIZE_NORMAL
-                    buffer += ("-".repeat(PRINTER_WIDTH) + "\n").toByteArray(Charsets.UTF_8)
+                    buffer += ("-".repeat(PRINTER_WIDTH) + "\n").toByteArray(Charsets.ISO_8859_1)
                 }
                 is PrintLine.LineFeed -> buffer += LINE_FEED
                 is PrintLine.Cut      -> buffer += CUT

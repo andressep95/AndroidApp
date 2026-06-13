@@ -3,6 +3,8 @@ package com.example.androidapp.presentation.operation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.androidapp.data.printer.EntryReceiptBuilder
+import com.example.androidapp.data.printer.PrinterService
 import com.example.androidapp.data.tuu.TuuCustomField
 import com.example.androidapp.data.tuu.TuuExtraData
 import com.example.androidapp.data.tuu.TuuPaymentRequest
@@ -10,6 +12,8 @@ import com.example.androidapp.domain.model.PaymentMethod
 import com.example.androidapp.domain.model.Pricing
 import com.example.androidapp.domain.model.Vehicle
 import com.example.androidapp.domain.model.VehicleType
+import com.example.androidapp.domain.repository.AuthRepository
+import com.example.androidapp.domain.repository.OrganizationRepository
 import com.example.androidapp.domain.repository.ParkingRepository
 import com.example.androidapp.domain.usecase.FindActiveVehicleUseCase
 import com.example.androidapp.domain.usecase.RegisterEntryUseCase
@@ -63,6 +67,9 @@ class OperationViewModel(
     private val findActiveVehicle: FindActiveVehicleUseCase,
     private val registerExit: RegisterExitUseCase,
     private val repository: ParkingRepository,
+    private val printer: PrinterService,
+    private val orgRepository: OrganizationRepository,
+    private val authRepository: AuthRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(OperationUiState())
@@ -129,10 +136,28 @@ class OperationViewModel(
                     _state.update {
                         it.copy(loading = false, entryLicensePlate = "", spotsToOccupy = 1, snackbarMessage = "✓ ${v.licensePlate} registrado")
                     }
+                    printEntryTicket(v.licensePlate, v.vehicleType, v.entryTime)
                 }
                 .onFailure { e ->
                     _state.update { it.copy(loading = false, error = e.message) }
                 }
+        }
+    }
+
+    private fun printEntryTicket(licensePlate: String, vehicleType: VehicleType, entryTime: Long) {
+        val session = authRepository.getCurrentSession() ?: return
+        viewModelScope.launch {
+            val (org, branch) = orgRepository.getOrganizationForBranch(session.branchId) ?: return@launch
+            printer.print(
+                EntryReceiptBuilder.build(
+                    organization = org,
+                    branch       = branch,
+                    operatorName = session.username,
+                    licensePlate = licensePlate,
+                    vehicleType  = vehicleType,
+                    entryTime    = entryTime,
+                )
+            )
         }
     }
 
@@ -229,7 +254,12 @@ class OperationViewModel(
     fun onSnackbarShown() = _state.update { it.copy(snackbarMessage = null, error = null) }
 
     companion object {
-        fun provideFactory(repository: ParkingRepository): ViewModelProvider.Factory =
+        fun provideFactory(
+            repository: ParkingRepository,
+            printer: PrinterService,
+            orgRepository: OrganizationRepository,
+            authRepository: AuthRepository,
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -238,6 +268,9 @@ class OperationViewModel(
                         FindActiveVehicleUseCase(repository),
                         RegisterExitUseCase(repository),
                         repository,
+                        printer,
+                        orgRepository,
+                        authRepository,
                     ) as T
             }
     }
