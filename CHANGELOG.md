@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### [15cfee2] — 2026-06-12
+
+**feat(printer): print compact entry ticket on vehicle registration**
+
+> what: Builds a formatted receipt via TuuHaulmerPrinterImpl using SDK native API with reduced font and line spacing
+> why: Operators need a physical proof-of-entry with vehicle, operator, org, and pricing data
+> breaking: false
+
+#### Added
+
+- `app/src/main/java/com/example/androidapp/data/printer/EntryReceiptBuilder.kt`
+
+#### Changed
+
+- `app/src/main/java/com/example/androidapp/data/printer/EscPosBuilder.kt`
+- `app/src/main/java/com/example/androidapp/data/printer/TuuHaulmerPrinterImpl.kt`
+- `app/src/main/java/com/example/androidapp/presentation/operation/OperationViewModel.kt`
+
+---
+
 ### [ed72a5e] — 2026-06-12
 
 **feat(data): add Organization/Branch hierarchy and DB migration 4→5**
